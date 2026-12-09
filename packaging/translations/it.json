@@ -51,7 +51,7 @@
     "nothingToMerge": "Niente da unire - scansiona prima le mod.",
     "resultLine": "%s: %d file letto/i, %d riga/e letta/e, %d chiave/i risolta/e per priorità, %d riga/e %s.",
     "wrote": "Scritto: %s",
-    "blankedHint": "I file ini originali sono stati sostituiti con versioni vuote in questa cartella di output - ora è attivo solo AIO_SWAP.ini.",
+    "blankedHint": "I file ini originali sono stati sostituiti con versioni vuote in questa cartella di output - ora è attivo solo zzzz_AIO_SWAP.ini.",
     "generationAborted": "Generazione annullata: %s",
     "autoScanning": "Posizioni Gioco/Output ricordate dall'ultima volta - scansione automatica in corso...",
     "done": "Fatto",
@@ -80,7 +80,7 @@
       "locations": "Luoghi"
     },
     "selectHint": "Seleziona un conflitto sopra per risolverlo.",
-    "exclude": "Escludi questa chiave da AIO_SWAP.ini (tutti i luoghi)",
+    "exclude": "Escludi questa chiave da zzzz_AIO_SWAP.ini (tutti i luoghi)",
     "excludedLabel": "(escluso)"
   }
 }

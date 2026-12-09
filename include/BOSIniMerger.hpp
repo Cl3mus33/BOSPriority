@@ -104,15 +104,15 @@ struct BosMergeStats {
 };
 
 /**
- * Parses Base Object Swapper `*_SWAP.ini` files directly under `<gameDir>/Data` (BOS reads them
- * from Data\ itself, not a subfolder) and exposes every discovered key, grouped with all of its
+ * Parses Base Object Swapper `*_SWAP.ini` files from `<gameDir>/Data/BaseObjectSwapper` (BOS 4.x) or,
+ * for BOS 3.x installs, directly from `<gameDir>/Data` (see BosLayout) and exposes every discovered key, grouped with all of its
  * candidate lines so a caller (the GUI's conflict table, or the CLI applying saved decisions) can
  * pick a winner or exclude it before generating output.
  *
  * Chance-weighted duplicate keys (see SwapKey::isChancePool) are recognised and passed through in
  * full rather than treated as conflicts, matching BOS's own Manager.cpp behaviour exactly.
  *
- * merge() then writes a single AIO_SWAP.ini AND, matching AutoSeasons' own generation pattern,
+ * merge() then writes a single zzzz_AIO_SWAP.ini AND, matching AutoSeasons' own generation pattern,
  * an emptied stand-in for every original source file - once the output mod sits after every
  * source mod in the load order, those emptied files overwrite the originals in the merged view,
  * leaving only AIO_SWAP.ini active. Before doing that it verifies every non-excluded key
@@ -129,14 +129,45 @@ struct BosMergeStats {
  * conflicts with another file's "[Forms|A]" for the same key - comparing the raw strings verbatim
  * would miss that real overlap entirely.
  */
+/// Where BOS loads its *_SWAP.ini from. BOS 4.0.0 (Dec 2026) moved them from Data\ to
+/// Data\BaseObjectSwapper\ and no longer reads the old location at all; BOS 3.x still reads Data\.
+enum class BosLayout {
+    Folder, ///< Data\BaseObjectSwapper\ (BOS 4.x)
+    Legacy, ///< Data\ directly (BOS 3.x)
+};
+
 class BOSIniMerger {
 public:
+    /// Name of the consolidated file merge() writes. Starts with "zzzz_" because BOS loads files
+    /// alphabetically, last wins - and other mods already prefix their own ini with "z" to sort
+    /// late, so a plain "AIO_" name could lose to them and silently undo the user's choices.
+    static constexpr const wchar_t* OUTPUT_FILE_NAME = L"zzzz_AIO_SWAP.ini";
+
+    /// Picks the layout to scan/write: Folder if Data\BaseObjectSwapper\ holds any *_SWAP.ini,
+    /// otherwise Legacy if Data\ holds any, otherwise Folder (nothing installed yet - default to
+    /// what current BOS versions read).
+    [[nodiscard]] static auto detectLayout(const std::filesystem::path& gameDir) -> BosLayout;
+
+    /// The folder scan() reads for the given layout.
+    [[nodiscard]] static auto sourceFolder(const std::filesystem::path& gameDir, BosLayout layout)
+        -> std::filesystem::path;
+
+    /// Number of *_SWAP.ini files still sitting directly in Data\ that belong to another mod (not
+    /// this tool's own output) - only meaningful when detectLayout() == Folder, where BOS 4.x
+    /// ignores them. Lets the caller warn the user they are inactive.
+    [[nodiscard]] static auto countIgnoredLegacyFiles(const std::filesystem::path& gameDir) -> int;
+
+    /// Where merge() writes the consolidated file for the given layout.
+    [[nodiscard]] static auto outputFilePath(const std::filesystem::path& outputFolder, BosLayout layout)
+        -> std::filesystem::path;
+
     [[nodiscard]] static auto scan(const std::filesystem::path& gameDir) -> std::vector<SwapKey>;
 
     /// dryRun: computes stats and runs the verification pass, but writes nothing.
     [[nodiscard]] static auto merge(const std::vector<SwapKey>& keys,
                                      const std::filesystem::path& outputFolder,
-                                     bool dryRun) -> BosMergeStats;
+                                     bool dryRun,
+                                     BosLayout layout = BosLayout::Folder) -> BosMergeStats;
 
     /// Applies previously-saved winner/exclude decisions (see saveDecisions) to matching keys, by
     /// "section||key". Keys with no saved decision are left untouched. Does nothing (including on
@@ -170,7 +201,7 @@ public:
     [[nodiscard]] static auto loadTypePriorities(const std::filesystem::path& rankingFile)
         -> std::map<std::string, std::vector<std::string>>;
 
-    /// Counts *_SWAP.ini files directly under <gameDir>/Data that carry one of this tool's own
+    /// Counts *_SWAP.ini files (in both Data\ and Data\BaseObjectSwapper\) that carry one of this tool's own
     /// markers (a blanked stand-in, or AIO_SWAP.ini itself). scan() already skips these safely -
     /// they never show up as new source content - but a nonzero count almost always means the
     /// Output mod is currently ENABLED in the mod manager's merged Data view: while it is, every

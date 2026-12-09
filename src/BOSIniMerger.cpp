@@ -140,13 +140,13 @@ auto isKnownBosPriorityOutput(const fs::path& file) -> bool
     return firstLine.starts_with(AIO_HEADER_MARKER) || firstLine == BLANK_MARKER;
 }
 
-auto discoverSourceFiles(const fs::path& gameDir) -> vector<fs::path>
+auto discoverSourceFiles(const fs::path& folder) -> vector<fs::path>
 {
     // IniDiscovery::findFiles already returns *_swap.ini alphabetically (BOS's own default order,
     // case-sensitive, last file wins) - this just layers BOS-specific filtering (skip this tool's
     // own previous output) on top.
     vector<fs::path> found;
-    for (auto& path : IniDiscovery::findFiles(gameDir, L"_swap")) {
+    for (auto& path : IniDiscovery::findFilesIn(folder, L"_swap")) {
         if (!isOwnOutput(path)) {
             found.push_back(std::move(path));
         }
@@ -230,8 +230,8 @@ auto parseSectionFilter(const string& rawSection) -> pair<string, vector<string>
 
 auto BOSIniMerger::scan(const fs::path& gameDir) -> vector<SwapKey>
 {
-    const auto files = discoverSourceFiles(gameDir);
-    const auto dataDir = gameDir / L"Data";
+    const auto files = discoverSourceFiles(sourceFolder(gameDir, detectLayout(gameDir)));
+    const auto dataDir = gameDir / L"Data"; // plugins always live here, whatever the ini layout
 
     vector<SwapKey> result;
     unordered_map<string, size_t> keyIndex; // "section\x1Fkey" -> index into result
@@ -365,8 +365,46 @@ auto BOSIniMerger::scan(const fs::path& gameDir) -> vector<SwapKey>
     return result;
 }
 
-auto BOSIniMerger::merge(const vector<SwapKey>& keys, const fs::path& outputFolder, bool dryRun) -> BosMergeStats
+auto BOSIniMerger::detectLayout(const fs::path& gameDir) -> BosLayout
 {
+    if (!IniDiscovery::findFilesIn(gameDir / L"Data" / L"BaseObjectSwapper", L"_swap").empty()) {
+        return BosLayout::Folder;
+    }
+    if (!IniDiscovery::findFilesIn(gameDir / L"Data", L"_swap").empty()) {
+        return BosLayout::Legacy;
+    }
+    return BosLayout::Folder;
+}
+
+auto BOSIniMerger::sourceFolder(const fs::path& gameDir, BosLayout layout) -> fs::path
+{
+    return layout == BosLayout::Folder ? gameDir / L"Data" / L"BaseObjectSwapper" : gameDir / L"Data";
+}
+
+auto BOSIniMerger::countIgnoredLegacyFiles(const fs::path& gameDir) -> int
+{
+    int count = 0;
+    for (const auto& path : IniDiscovery::findFilesIn(gameDir / L"Data", L"_swap")) {
+        if (!isOwnOutput(path)) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+auto BOSIniMerger::outputFilePath(const fs::path& outputFolder, BosLayout layout) -> fs::path
+{
+    return (layout == BosLayout::Folder ? outputFolder / L"BaseObjectSwapper" : outputFolder) / OUTPUT_FILE_NAME;
+}
+
+auto BOSIniMerger::merge(const vector<SwapKey>& keys, const fs::path& outputRoot, bool dryRun, BosLayout layout)
+    -> BosMergeStats
+{
+    // BOS 4.x only loads Data\BaseObjectSwapper\*_SWAP.ini, so every file this function writes
+    // (the consolidated ini AND the blanked stand-ins that mask the originals) has to land in that
+    // same subfolder of the output mod; BOS 3.x reads Data\ itself.
+    const fs::path outputFolder = layout == BosLayout::Folder ? outputRoot / L"BaseObjectSwapper" : outputRoot;
+
     BosMergeStats stats;
 
     vector<pair<string, vector<string>>> sections; // section -> lines, first-seen order
@@ -468,7 +506,7 @@ auto BOSIniMerger::merge(const vector<SwapKey>& keys, const fs::path& outputFold
         pendingRenames.emplace_back(std::move(tempPath), finalPath);
     };
 
-    writeTempFile(outputFolder / L"AIO_SWAP.ini", [&](ostream& out) {
+    writeTempFile(outputFolder / OUTPUT_FILE_NAME, [&](ostream& out) {
         out << AIO_HEADER_MARKER << " - do not hand-edit, re-run the tool instead\n";
         out << "; " << stats.filesRead << " source ini file(s) merged, " << excludedCount << " key(s) excluded\n";
         out << "; This file is the single source of truth - every original *_SWAP.ini listed below\n";
@@ -484,13 +522,14 @@ auto BOSIniMerger::merge(const vector<SwapKey>& keys, const fs::path& outputFold
     });
 
     for (const auto& name : sourceFileNames) {
-        // A source mod can legitimately ship a file called AIO_SWAP.ini itself (the companion
-        // xEdit script "BOS AIO Patcher.pas" produces one). Its content has already been merged
-        // into the AIO_SWAP.ini written just above, which IS its stand-in - queueing a blank for
-        // it would target the same path twice: the blank would clobber the merged temp file, and
-        // the second rename of an already-consumed temp would fail, leaving the output folder with
-        // an AIO_SWAP.ini containing nothing but the blank marker.
-        if (StringUtil::toLowerW(StringUtil::utf8ToUtf16(name)) == L"aio_swap.ini") {
+        // A source file can already carry our own output name. Its content has been merged into
+        // the file written just above, which IS its stand-in - queueing a blank for it would
+        // target the same path twice: the blank would clobber the merged temp file, and the
+        // second rename of an already-consumed temp would fail, leaving the output folder with a
+        // file containing nothing but the blank marker. (A plain "AIO_SWAP.ini", e.g. from the
+        // companion xEdit script "BOS AIO Patcher.pas", is now just an ordinary source: it gets
+        // its own blank like any other.)
+        if (StringUtil::toLowerW(StringUtil::utf8ToUtf16(name)) == StringUtil::toLowerW(OUTPUT_FILE_NAME)) {
             continue;
         }
         writeTempFile(outputFolder / StringUtil::utf8ToUtf16(name),
@@ -512,19 +551,33 @@ auto BOSIniMerger::merge(const vector<SwapKey>& keys, const fs::path& outputFold
     // above has already succeeded, so a failed generation never touches old (still-valid) output.
     // Only ever removes a file this tool recognizes as its own (isKnownBosPriorityOutput) - never
     // anything else that happens to live in the output folder.
-    for (const auto& entry : fs::directory_iterator(outputFolder)) {
-        if (!entry.is_regular_file() || !isBosSwapIniFile(entry.path())) {
-            continue;
+    const auto removeStale = [&](const fs::path& folder, bool everyOwnFileIsStale) {
+        if (!fs::is_directory(folder)) {
+            return;
         }
-        const string fileName = StringUtil::utf16ToUtf8(entry.path().filename().wstring());
-        if (sourceFileNames.contains(fileName)
-            || StringUtil::toLowerW(entry.path().filename().wstring()) == L"aio_swap.ini") {
-            continue; // still current, or is AIO_SWAP.ini itself
+        for (const auto& entry : fs::directory_iterator(folder)) {
+            if (!entry.is_regular_file() || !isBosSwapIniFile(entry.path())) {
+                continue;
+            }
+            const string fileName = StringUtil::utf16ToUtf8(entry.path().filename().wstring());
+            if (!everyOwnFileIsStale
+                && (sourceFileNames.contains(fileName)
+                    || StringUtil::toLowerW(entry.path().filename().wstring())
+                           == StringUtil::toLowerW(OUTPUT_FILE_NAME))) {
+                continue; // still current, or is the consolidated output itself
+            }
+            if (isKnownBosPriorityOutput(entry.path())) {
+                error_code ec;
+                fs::remove(entry.path(), ec); // best-effort - a locked file just lingers till next run
+            }
         }
-        if (isKnownBosPriorityOutput(entry.path())) {
-            error_code ec;
-            fs::remove(entry.path(), ec); // best-effort - a locked file just lingers till next run
-        }
+    };
+    removeStale(outputFolder, false);
+    // Output written by an older version (or for a BOS 3.x layout) sits directly in the output
+    // mod's root. BOS 4.x never reads it, but it would still mask the real originals for BOS 3.x
+    // users and clutter the mod, so it goes too - again only files carrying our own markers.
+    if (layout == BosLayout::Folder) {
+        removeStale(outputRoot, true);
     }
 
     return stats;
@@ -680,15 +733,17 @@ auto BOSIniMerger::loadTypePriorities(const fs::path& rankingFile) -> map<string
 
 auto BOSIniMerger::countActiveOutputFiles(const fs::path& gameDir) -> int
 {
-    const auto dataDir = gameDir / L"Data";
-    if (!fs::exists(dataDir) || !fs::is_directory(dataDir)) {
-        return 0;
-    }
-
+    // Both locations: a previous BOS 3.x-style output lives in Data\ itself, a current one in
+    // Data\BaseObjectSwapper\. Either one being visible means the Output mod is enabled.
     int count = 0;
-    for (const auto& entry : fs::directory_iterator(dataDir)) {
-        if (entry.is_regular_file() && isBosSwapIniFile(entry.path()) && isKnownBosPriorityOutput(entry.path())) {
-            ++count;
+    for (const auto& folder : {gameDir / L"Data", gameDir / L"Data" / L"BaseObjectSwapper"}) {
+        if (!fs::is_directory(folder)) {
+            continue;
+        }
+        for (const auto& entry : fs::directory_iterator(folder)) {
+            if (entry.is_regular_file() && isBosSwapIniFile(entry.path()) && isKnownBosPriorityOutput(entry.path())) {
+                ++count;
+            }
         }
     }
     return count;

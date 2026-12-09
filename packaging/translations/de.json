@@ -51,7 +51,7 @@
     "nothingToMerge": "Nichts zu verschmelzen - zuerst Mods scannen.",
     "resultLine": "%s: %d Datei(en) gelesen, %d Zeile(n) gelesen, %d Schlüssel per Priorität entschieden, %d Zeile(n) %s.",
     "wrote": "Geschrieben: %s",
-    "blankedHint": "Die ursprünglichen ini-Dateien wurden in diesem Zielordner durch leere Platzhalter ersetzt - nur AIO_SWAP.ini ist jetzt aktiv.",
+    "blankedHint": "Die ursprünglichen ini-Dateien wurden in diesem Zielordner durch leere Platzhalter ersetzt - nur zzzz_AIO_SWAP.ini ist jetzt aktiv.",
     "generationAborted": "Generierung abgebrochen: %s",
     "autoScanning": "Spiel-/Zielort vom letzten Mal gemerkt - automatischer Scan läuft...",
     "done": "Fertig",
@@ -80,7 +80,7 @@
       "locations": "Orte"
     },
     "selectHint": "Wähle oben einen Konflikt zur Bearbeitung aus.",
-    "exclude": "Diesen Schlüssel von AIO_SWAP.ini ausschließen (alle Orte)",
+    "exclude": "Diesen Schlüssel von zzzz_AIO_SWAP.ini ausschließen (alle Orte)",
     "excludedLabel": "(ausgeschlossen)"
   }
 }

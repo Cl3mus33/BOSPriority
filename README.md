@@ -12,23 +12,29 @@ file generation yet, unlike the BOS feature below.
 
 ## What it does
 
-BOS merges every `Data\*_SWAP.ini` in your load order itself, at runtime - but when two files
+BOS merges every `*_SWAP.ini` in your load order itself, at runtime - but when two files
 disagree about the same swap, the winner is whichever filename sorts last alphabetically. That's
 rarely what you actually want.
 
 Point INIPriority at your **Game Location** (the folder containing `Data\` - same thing AutoSeasons
 asks for) and it will:
 
-- Scan for every `*_SWAP.ini` directly under `Data\`.
+- Scan for every `*_SWAP.ini` where your BOS version reads them: `Data\BaseObjectSwapper\` for
+  BOS 4.x (4.0.0+ no longer loads them from `Data\` at all), or directly under `Data\` for BOS 3.x
+  installs. The layout is detected automatically (the new folder wins when both exist; any
+  `_SWAP.ini` still left in `Data\` on BOS 4.x is reported as inactive).
 - Show only the keys that actually **conflict** (2+ files disagree) in a table - same idea as
   [AutoSeasons](https://github.com/Cl3mus33/AutoSeasons)'s "Manage Season Mod Conflicts" screen,
   applied to BOS files instead of `Data/Seasons` declarations - filterable by the resolved record
   **type** (Static, Tree, MovableStatic, ...), read directly from the plugin the swap references.
   Everything else (no conflict) is included automatically; nothing to decide.
 - Let you pick which file wins each conflict, or **exclude** a key entirely.
-- Merge everything into one consolidated `AIO_SWAP.ini`, then replace every original source
-  `*_SWAP.ini` with an emptied stand-in in the output folder - once that output mod loads after
-  every source mod, AIO_SWAP.ini becomes the only one actually read. A completeness check runs
+- Merge everything into one consolidated `zzzz_AIO_SWAP.ini`, then replace every original source
+  `*_SWAP.ini` with an emptied stand-in in the output folder (inside its `BaseObjectSwapper\`
+  subfolder on BOS 4.x) - once that output mod loads after
+  every source mod, zzzz_AIO_SWAP.ini becomes the only one actually read. The `zzzz_` prefix is
+  deliberate: BOS loads files alphabetically (last wins) and other mods already prefix theirs with
+  `z`, so a plain `AIO_` name could lose to them. A completeness check runs
   first and aborts (writing nothing) if any key wouldn't make it into the output.
 - Remember your decisions (saved as JSON in the output folder) so re-running later doesn't ask
   again unless something new shows up.
@@ -64,7 +70,7 @@ themselves launch, same caveat as any other tool in this family (xEdit, AutoSeas
 
 1. **Game Location**: the folder containing `Data\` - your Skyrim install directory, or wherever
    your mod manager launches the game from. Not the MO2 instance folder.
-2. **Output Location**: a folder INIPriority writes `AIO_SWAP.ini` into - make this its own mod
+2. **Output Location**: a folder INIPriority writes `zzzz_AIO_SWAP.ini` into - make this its own mod
    entry in your manager (e.g. "INIPriority Output"), placed last in your load order so nothing
    else overrides it.
 3. Click **Scan Mods**.

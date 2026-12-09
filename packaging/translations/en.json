@@ -53,7 +53,7 @@
     "nothingToMerge": "Nothing to merge - Scan Mods first.",
     "resultLine": "%s: %d file(s) read, %d line(s) read, %d key(s) overridden by priority, %d line(s) %s.",
     "wrote": "Wrote %s",
-    "blankedHint": "Original source ini files were replaced with empty stand-ins in this output folder - only AIO_SWAP.ini is active now.",
+    "blankedHint": "Original source ini files were replaced with empty stand-ins in this output folder - only zzzz_AIO_SWAP.ini is active now.",
     "generationAborted": "Generation aborted: %s",
     "autoScanning": "Remembered Game/Output locations from last time - scanning automatically...",
     "done": "Done",
@@ -70,7 +70,7 @@
     },
     "outputActive": {
       "title": "Output mod appears to be active",
-      "message": "Found %d file(s) in Data that are INIPriority's own previous output (blanked originals, or AIO_SWAP.ini). This almost always means your Output mod is currently enabled in your mod manager - while it is, INIPriority only sees its own blanked files instead of the real ones, so this scan will find far fewer conflicts than actually exist (possibly none). Disable the Output mod, then scan again."
+      "message": "Found %d file(s) in Data that are INIPriority's own previous output (blanked originals, or zzzz_AIO_SWAP.ini). This almost always means your Output mod is currently enabled in your mod manager - while it is, INIPriority only sees its own blanked files instead of the real ones, so this scan will find far fewer conflicts than actually exist (possibly none). Disable the Output mod, then scan again."
     },
     "scanning": {
       "title": "Scanning...",
@@ -101,7 +101,7 @@
     "orderItemTooltipPrefix": "Covers: ",
     "orderItemTooltipNone": "Doesn't cover any location in this key.",
     "candidateTargetMissing": "  [warning: this file's swap target isn't defined by any plugin in Data - BOS would skip it]",
-    "exclude": "Exclude this key from AIO_SWAP.ini (every location)",
+    "exclude": "Exclude this key from zzzz_AIO_SWAP.ini (every location)",
     "excludedLabel": "(excluded)",
     "winnerVaries": "(varies by location - %zu file(s))"
   },

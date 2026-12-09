@@ -237,6 +237,16 @@ auto runCLI(int argC, char** argV) -> int
     }
 
     try {
+        const auto layout = BOSIniMerger::detectLayout(gameDir);
+        spdlog::info("Reading *_SWAP.ini from {} ({}).",
+                     StringUtil::utf16ToUtf8(BOSIniMerger::sourceFolder(gameDir, layout).wstring()),
+                     layout == BosLayout::Folder ? "BOS 4.x layout" : "legacy BOS 3.x layout");
+        if (layout == BosLayout::Folder) {
+            if (const auto ignored = BOSIniMerger::countIgnoredLegacyFiles(gameDir); ignored > 0) {
+                spdlog::warn("{} *_SWAP.ini file(s) in Data\\ are NOT loaded by BOS 4.x (it only reads "
+                             "Data\\BaseObjectSwapper) and were ignored - move them there.", ignored);
+            }
+        }
         auto keys = BOSIniMerger::scan(gameDir);
         const auto conflictCount = ranges::count_if(keys, [](const auto& k) { return k.isRealConflict(); });
         spdlog::info("Found {} key(s), {} in conflict.", keys.size(), conflictCount);
@@ -255,7 +265,7 @@ auto runCLI(int argC, char** argV) -> int
         applyFilePriorityFallback(keys, args.filePriority);
         BOSIniMerger::applyDecisions(keys, outputDir / BOS_PRIORITY_DECISIONS_FILE_NAME);
 
-        const auto stats = BOSIniMerger::merge(keys, outputDir, args.dryRun);
+        const auto stats = BOSIniMerger::merge(keys, outputDir, args.dryRun, layout);
         spdlog::info("{}: {} file(s) read, {} line(s) read, {} key(s) overridden by priority, {} line(s) {}.",
                      args.dryRun ? "Preview" : "Done", stats.filesRead, stats.linesRead, stats.keysOverridden,
                      stats.linesWritten, args.dryRun ? "would be written" : "written");

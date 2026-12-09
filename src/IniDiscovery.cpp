@@ -11,14 +11,17 @@ namespace IniDiscovery {
 
 auto findFiles(const fs::path& gameDir, const wstring& suffixLower) -> vector<fs::path>
 {
-    const auto dataDir = gameDir / L"Data";
+    return findFilesIn(gameDir / L"Data", suffixLower);
+}
 
+auto findFilesIn(const fs::path& folder, const wstring& suffixLower) -> vector<fs::path>
+{
     vector<fs::path> found;
-    if (!fs::exists(dataDir) || !fs::is_directory(dataDir)) {
+    if (!fs::exists(folder) || !fs::is_directory(folder)) {
         return found;
     }
 
-    for (const auto& entry : fs::directory_iterator(dataDir)) {
+    for (const auto& entry : fs::directory_iterator(folder)) {
         if (!entry.is_regular_file()) {
             continue;
         }

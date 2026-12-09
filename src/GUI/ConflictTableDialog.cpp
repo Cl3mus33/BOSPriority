@@ -94,7 +94,7 @@ ConflictTableDialog::ConflictTableDialog(wxWindow* parent, vector<SwapKey> keys,
     topSizer->Add(m_detailLocationsLabel, 0, wxLEFT | wxRIGHT | wxTOP, 10);
 
     m_excludeCheck = new wxCheckBox(
-        this, wxID_ANY, BOSTr("conflicts.exclude", "Exclude this key from AIO_SWAP.ini (every location)"));
+        this, wxID_ANY, BOSTr("conflicts.exclude", "Exclude this key from zzzz_AIO_SWAP.ini (every location)"));
     m_excludeCheck->Enable(false);
     topSizer->Add(m_excludeCheck, 0, wxALL, 10);
 

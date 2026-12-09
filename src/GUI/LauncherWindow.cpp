@@ -389,7 +389,7 @@ void LauncherWindow::performScan(function<void()> onComplete)
                 applySavedDecisions(m_keys);
 
                 // scan() already safely ignores its own previous output (blanked stand-ins,
-                // AIO_SWAP.ini) - but if any showed up in Data at all, it almost certainly means
+                // zzzz_AIO_SWAP.ini) - but if any showed up in Data at all, it almost certainly means
                 // the Output mod is currently ENABLED in the mod manager, masking every original
                 // source ini it already blanked. Left undetected this looks like "INIPriority
                 // stopped finding conflicts" with no obvious cause.
@@ -398,7 +398,7 @@ void LauncherWindow::performScan(function<void()> onComplete)
                     const wxString message = wxString::Format(
                         BOSTr("dialog.outputActive.message",
                             "Found %d file(s) in Data that are INIPriority's own previous output "
-                            "(blanked originals, or AIO_SWAP.ini). This almost always means your "
+                            "(blanked originals, or zzzz_AIO_SWAP.ini). This almost always means your "
                             "Output mod is currently enabled in your mod manager - while it is, "
                             "INIPriority only sees its own blanked files instead of the real ones, "
                             "so this scan will find far fewer conflicts than actually exist "
@@ -407,6 +407,23 @@ void LauncherWindow::performScan(function<void()> onComplete)
                     log(message);
                     wxMessageBox(message, BOSTr("dialog.outputActive.title", "Output mod appears to be active"),
                                   wxOK | wxICON_WARNING, this);
+                }
+
+                const auto layout = BOSIniMerger::detectLayout(gameDir);
+                log(wxString::Format(
+                    BOSTr("log.scanFolder", "Read *_SWAP.ini from: %s (%s)"),
+                    BOSIniMerger::sourceFolder(gameDir, layout).wstring(),
+                    layout == BosLayout::Folder ? BOSTr("log.layoutFolder", "BOS 4.x layout")
+                                                : BOSTr("log.layoutLegacy", "legacy BOS 3.x layout")));
+                if (layout == BosLayout::Folder) {
+                    if (const auto ignored = BOSIniMerger::countIgnoredLegacyFiles(gameDir); ignored > 0) {
+                        log(wxString::Format(
+                            BOSTr("log.legacyIgnored",
+                                "Warning: %d *_SWAP.ini file(s) in Data\\ are NOT loaded by BOS 4.x "
+                                "(it only reads Data\\BaseObjectSwapper) and were ignored. Move them there "
+                                "(or use powerofthree's Config Updater) so they take part."),
+                            ignored));
+                    }
                 }
 
                 const auto conflictCount = countConflicts(m_keys);
@@ -574,7 +591,9 @@ void LauncherWindow::onGenerate(wxCommandEvent& /*event*/)
     const bool dryRun = m_dryRunCheck->GetValue();
 
     try {
-        const auto stats = BOSIniMerger::merge(m_keys, outputDir, dryRun);
+        const fs::path gameDir(m_gamePathCtrl->GetValue().ToStdWstring());
+        const auto layout = BOSIniMerger::detectLayout(gameDir);
+        const auto stats = BOSIniMerger::merge(m_keys, outputDir, dryRun, layout);
 
         const wxString status = dryRun ? BOSTr("log.preview", "Preview") : BOSTr("log.done", "Done");
         const wxString writtenWord
@@ -584,10 +603,10 @@ void LauncherWindow::onGenerate(wxCommandEvent& /*event*/)
             status, stats.filesRead, stats.linesRead, stats.keysOverridden, stats.linesWritten, writtenWord));
 
         if (!dryRun) {
-            log(wxString::Format(BOSTr("log.wrote", "Wrote %s"), (outputDir / L"AIO_SWAP.ini").wstring()));
+            log(wxString::Format(BOSTr("log.wrote", "Wrote %s"), BOSIniMerger::outputFilePath(outputDir, layout).wstring()));
             log(BOSTr("log.blankedHint",
                 "Original source ini files were replaced with empty stand-ins in this output "
-                "folder - only AIO_SWAP.ini is active now."));
+                "folder - only zzzz_AIO_SWAP.ini is active now."));
         }
     } catch (const exception& e) {
         log(wxString::Format(BOSTr("log.generationAborted", "Generation aborted: %s"), e.what()));

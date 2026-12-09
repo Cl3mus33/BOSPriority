@@ -51,7 +51,7 @@
     "nothingToMerge": "Nada para mesclar - escaneie os mods primeiro.",
     "resultLine": "%s: %d arquivo(s) lido(s), %d linha(s) lida(s), %d chave(s) decidida(s) por prioridade, %d linha(s) %s.",
     "wrote": "Gravado: %s",
-    "blankedHint": "Os ini originais foram substituídos por versões vazias nesta pasta de saída - agora só o AIO_SWAP.ini está ativo.",
+    "blankedHint": "Os ini originais foram substituídos por versões vazias nesta pasta de saída - agora só o zzzz_AIO_SWAP.ini está ativo.",
     "generationAborted": "Geração cancelada: %s",
     "autoScanning": "Locais de Jogo/Saída lembrados da última vez - escaneando automaticamente...",
     "done": "Concluído",
@@ -80,7 +80,7 @@
       "locations": "Locais"
     },
     "selectHint": "Selecione um conflito acima para resolvê-lo.",
-    "exclude": "Excluir esta chave do AIO_SWAP.ini (todos os locais)",
+    "exclude": "Excluir esta chave do zzzz_AIO_SWAP.ini (todos os locais)",
     "excludedLabel": "(excluído)"
   }
 }
