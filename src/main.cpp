@@ -303,9 +303,6 @@ auto loadInitialParams(const fs::path& exeDir) -> LauncherWindow::InitParams
             if (json.contains("outputDir") && json["outputDir"].is_string()) {
                 params.outputDir = StringUtil::utf8ToUtf16(json["outputDir"].get<string>());
             }
-            if (json.contains("loadOrderFilePath") && json["loadOrderFilePath"].is_string()) {
-                params.loadOrderFilePath = StringUtil::utf8ToUtf16(json["loadOrderFilePath"].get<string>());
-            }
             if (json.contains("uiLanguage") && json["uiLanguage"].is_string()) {
                 uiLanguage = json["uiLanguage"].get<string>();
             }
