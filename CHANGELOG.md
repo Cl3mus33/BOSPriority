@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## v1.1.0
 
-Renamed from BOSPriority to INIPriority - the app no longer manages only BOS.
+Renamed from BOSPriority to INIPriority (the app still manages BOS only; the new name just no longer
+claims to be the one tool for BOS "priority").
 
 - **BOS 4.0.0 compatibility**: BOS 4.0.0 moved its configs from `Data\` to `Data\BaseObjectSwapper\`
   and stopped loading the old location entirely, which left the app finding nothing. It now detects
