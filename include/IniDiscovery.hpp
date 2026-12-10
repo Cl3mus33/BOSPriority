@@ -5,15 +5,13 @@
 #include <string>
 #include <vector>
 
-/// Shared by BOSIniMerger (BOS's own *_SWAP.ini) and SpidDistrMerger (SPID's *_DISTR.ini): both
-/// SKSE plugins discover and order their own config files the exact same way, so this is one
-/// real, verified algorithm reused by two independent scanners - not a speculative abstraction.
+/// Finds BOS's *_SWAP.ini files the same way BOS itself does at runtime: non-recursive, filtered by
+/// suffix, sorted alphabetically (last wins).
 namespace IniDiscovery {
 
 /// Every file directly under <gameDir>/Data whose name ends in suffixLower (case-insensitive,
 /// e.g. L"_swap" or L"_distr") before the .ini extension, sorted alphabetically - the same
-/// discovery-and-ordering rule both BOS and SPID use at runtime (verified against BOS's real
-/// Manager.cpp and SPID's own "SPID: The Complete Reference" documentation).
+/// discovery-and-ordering rule BOS uses at runtime (verified against BOS's real Manager.cpp).
 [[nodiscard]] auto findFiles(const std::filesystem::path& gameDir, const std::wstring& suffixLower)
     -> std::vector<std::filesystem::path>;
 

@@ -34,7 +34,7 @@ auto findFilesIn(const fs::path& folder, const wstring& suffixLower) -> vector<f
         found.push_back(entry.path());
     }
 
-    ranges::sort(found); // alphabetical - matches both BOS's and SPID's own runtime discovery order
+    ranges::sort(found); // alphabetical - matches BOS's own runtime discovery order
     return found;
 }
 

@@ -1,9 +1,6 @@
 #include "BOSIniMerger.hpp"
 #include "BOSLocale.hpp"
 #include "GUI/LauncherWindow.hpp"
-#include "LoadOrderFile.hpp"
-#include "PluginIniMerger.hpp"
-#include "SpidDistrMerger.hpp"
 #include "StringUtil.hpp"
 
 #include <CLI/CLI.hpp>
@@ -63,9 +60,6 @@ struct INIPriorityCLIArgs {
     vector<string> filePriority; // filenames, lowest applied priority first - fallback only,
                                   // used for conflicting keys with no saved per-key decision
     bool dryRun = false;
-    bool checkSpid = false;
-    bool checkPluginIni = false;
-    string loadOrderFile;
     int verbosity = 0;
 };
 
@@ -91,70 +85,6 @@ void addArguments(CLI::App& app, INIPriorityCLIArgs& args)
     app.add_flag("--dry-run", args.dryRun,
                  "Scan and log what would be merged, but write nothing to the output directory")
         ->default_val(false);
-    // Independent of the BOS command above: when set, this only runs the SPID Outfit/SleepOutfit/
-    // Skin conflict report (read-only, no BOS scan/merge at all) - see runCheckSpid().
-    app.add_flag("--check-spid", args.checkSpid,
-                 "Read-only: scan *_DISTR.ini for SPID Outfit/SleepOutfit/Skin conflicts and log "
-                 "them, without touching BOS at all")
-        ->default_val(false);
-    // Also independent of the BOS command: reports cross-plugin conflicts in Skyrim's own
-    // per-plugin <Plugin>.ini override system (read-only) - see runCheckPluginIni().
-    app.add_flag("--check-plugin-ini", args.checkPluginIni,
-                 "Read-only: scan active plugins' <Plugin>.ini overrides for cross-plugin "
-                 "[Section]+key conflicts (requires --load-order-file), without touching BOS at all")
-        ->default_val(false);
-    app.add_option("--load-order-file", args.loadOrderFile,
-                   "Path to a plugins.txt (load order, one plugin per line, '*' marks active) - "
-                   "required with --check-plugin-ini");
-}
-
-// Logs every detected SPID conflict group; returns the process exit code. Entirely separate from
-// the BOS scan/merge flow below - this is a diagnostic report only, nothing is written to disk.
-auto runCheckSpid(const fs::path& gameDir) -> int
-{
-    const auto groups = SpidDistrMerger::scan(gameDir);
-    const auto conflictCount = ranges::count_if(groups, [](const auto& g) { return g.isRealConflict(); });
-    spdlog::info("Found {} SPID Outfit/SleepOutfit/Skin group(s), {} in conflict.", groups.size(), conflictCount);
-
-    for (const auto& group : groups) {
-        if (!group.isRealConflict()) {
-            continue;
-        }
-        spdlog::info("[{}] {} candidate(s):", group.recordType, group.candidates.size());
-        for (const auto& entry : group.candidates) {
-            spdlog::info("    {} (chance {}): {}", entry.sourceFile, entry.chance, entry.line);
-        }
-    }
-
-    return 0;
-}
-
-// Logs every detected per-plugin ini conflict group; returns the process exit code. Entirely
-// separate from the BOS/SPID flows above - diagnostic report only, nothing written to disk.
-auto runCheckPluginIni(const fs::path& gameDir, const fs::path& loadOrderFile) -> int
-{
-    if (loadOrderFile.empty() || !fs::exists(loadOrderFile)) {
-        spdlog::error("--check-plugin-ini requires a valid --load-order-file path.");
-        return 1;
-    }
-
-    const auto loadOrder = LoadOrderFile::load(loadOrderFile);
-    const auto groups = PluginIniMerger::scan(gameDir, loadOrder);
-    const auto conflictCount = ranges::count_if(groups, [](const auto& g) { return g.isRealConflict(); });
-    spdlog::info("Found {} plugin-ini group(s), {} in conflict.", groups.size(), conflictCount);
-
-    for (const auto& group : groups) {
-        if (!group.isRealConflict()) {
-            continue;
-        }
-        spdlog::info("[{}] {} candidate(s):", group.section + "/" + group.key, group.candidates.size());
-        for (const auto& value : group.candidates) {
-            const bool isWinner = &value == &group.candidates.back();
-            spdlog::info("    {} = {}{}", value.sourcePlugin, value.value, isWinner ? "  <-- current winner" : "");
-        }
-    }
-
-    return 0;
 }
 
 // Runs BEFORE BOSIniMerger::applyDecisions, which then overwrites the selection for every key that
@@ -219,22 +149,6 @@ auto runCLI(int argC, char** argV) -> int
 
     const fs::path gameDir = StringUtil::utf8ToUtf16(args.gameDir);
     const fs::path outputDir = StringUtil::utf8ToUtf16(args.outputDir);
-
-    if (args.checkSpid) {
-        const auto code = runCheckSpid(gameDir);
-        if (isSoleConsoleOwner()) {
-            pauseBeforeExit();
-        }
-        return code;
-    }
-
-    if (args.checkPluginIni) {
-        const auto code = runCheckPluginIni(gameDir, StringUtil::utf8ToUtf16(args.loadOrderFile));
-        if (isSoleConsoleOwner()) {
-            pauseBeforeExit();
-        }
-        return code;
-    }
 
     try {
         const auto layout = BOSIniMerger::detectLayout(gameDir);

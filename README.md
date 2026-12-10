@@ -3,9 +3,7 @@
 A standalone tool for Skyrim Special Edition that manages
 [Base Object Swapper](https://www.nexusmods.com/skyrimspecialedition/mods/60805) (BOS) `*_SWAP.ini`
 priority: when two mods swap the same object, BOS lets the filename that sorts last win - this lets
-you choose instead. Works with BOS 4.x (`Data\BaseObjectSwapper\`) and 3.x (`Data\`). Two
-command-line-only, read-only diagnostics for related systems are described at the end
-([SPID](#command-line-diagnostics) and per-plugin inis).
+you choose instead. Works with BOS 4.x (`Data\BaseObjectSwapper\`) and 3.x (`Data\`).
 
 ## What it does
 
@@ -135,24 +133,6 @@ exclude decisions are GUI-only (saved to `INIPriority_decisions.json` in the out
 file the CLI reads); `--file-priority` is a fallback used only for conflicts with no saved
 decision - `*_SWAP.ini` filenames, comma-separated, lowest priority first.
 
-## Command-line diagnostics
-
-Two read-only checks, **no GUI and no file is ever written**. They were an experiment beyond BOS and
-are kept as-is, without further development.
-
-- `--check-spid`: scans `*_DISTR.ini` ([SPID](https://www.nexusmods.com/skyrimspecialedition/mods/36869))
-  for **Outfit / SleepOutfit / Skin** rules, the "single slot per NPC" types where a later-loaded
-  rule silently erases an earlier successful roll. Two entries are flagged only when their filters
-  are **exactly** the same; filters that overlap without being identical are not detected.
-- `--check-plugin-ini --load-order-file <path to plugins.txt>`: scans active plugins' own
-  `<Plugin>.esp.ini` files (used by grass/LOD mods) for settings two plugins set to different
-  values; the plugin loaded last wins. Based on community sources, since the engine is closed-source.
-
-```
-INIPriority.exe "<Game Location>" --check-spid
-INIPriority.exe "<Game Location>" --check-plugin-ini --load-order-file "<plugins.txt>"
-```
-
 ## Building from source
 
 Requirements:
@@ -172,8 +152,6 @@ cmake --build buildRelease --config RelWithDebInfo
 - [PGPatcher](https://github.com/hakasapl/PGPatcher) by hakasapl (GPLv3).
 - [Base Object Swapper](https://www.nexusmods.com/skyrimspecialedition/mods/60805) by fenix31415 /
   powerof3, the SKSE plugin this tool manages ini priority for.
-- [Spell Perk Item Distributor](https://www.nexusmods.com/skyrimspecialedition/mods/36869) by
-  powerof3, the SKSE plugin the `--check-spid` diagnostic reports on.
 - [CLI11](https://github.com/CLIUtils/CLI11), [spdlog](https://github.com/gabime/spdlog),
   [nlohmann/json](https://github.com/nlohmann/json), [wxWidgets](https://www.wxwidgets.org/).
 
