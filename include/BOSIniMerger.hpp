@@ -39,13 +39,13 @@ struct SwapKey {
     /// True when candidates.size() > 1 but they're chance-weighted variants of the same key
     /// (see above) rather than a real conflict - BOS's own rule: the winning (last) candidate has
     /// a chance value below 100. Never shown in the conflict table and never reduced to a single
-    /// winner; every candidate is written to AIO_SWAP.ini.
+    /// winner; every candidate is written to zzzz_AIO_SWAP.ini.
     bool isChancePool = false;
     /// Index into candidates chosen as the winner (ignored when isChancePool is true). Defaults
     /// to the last candidate (BOS's own alphabetical-last-file-wins rule, since scan() discovers
     /// files in that same order).
     int selectedCandidate = 0;
-    /// If true, this key is dropped entirely - no line for it ends up in AIO_SWAP.ini. Not
+    /// If true, this key is dropped entirely - no line for it ends up in zzzz_AIO_SWAP.ini. Not
     /// offered for chance pools.
     bool excluded = false;
     /// True once a real user action has settled this key: a radio pick or exclude toggle in the
@@ -70,7 +70,7 @@ struct SwapKey {
     ///    redistributed under two names): also nothing to decide, every candidate produces the
     ///    same output. They're still kept as separate candidates rather than deduplicated away,
     ///    because merge() derives the set of files to blank from them - a file dropped here would
-    ///    keep its original ini live in the load order alongside AIO_SWAP.ini.
+    ///    keep its original ini live in the load order alongside zzzz_AIO_SWAP.ini.
     /// Either way it's excluded from the conflict table just like a chance pool, just resolved
     /// differently under the hood (only the winning line, not every candidate, reaches the output).
     [[nodiscard]] auto isRealConflict() const -> bool
@@ -88,13 +88,13 @@ struct SwapKey {
 
 /// Filename used to persist winner/exclude decisions in an output folder - shared between the GUI
 /// and the CLI so both read/write the exact same file.
-inline constexpr const wchar_t* BOS_PRIORITY_DECISIONS_FILE_NAME = L"INIPriority_decisions.json";
+inline constexpr const wchar_t* BOS_PRIORITY_DECISIONS_FILE_NAME = L"BOSPriority_decisions.json";
 
 /// Filename used to persist the "Set Priority by Type" file ranking - kept separate from
-/// INIPriority_decisions.json because it isn't an answer to a specific key: it's reapplied fresh
+/// BOSPriority_decisions.json because it isn't an answer to a specific key: it's reapplied fresh
 /// after every scan (see applyTypePriorities()), so it naturally keeps resolving conflicts that
 /// didn't exist when it was set, rather than needing its own touched/untouched tracking.
-inline constexpr const wchar_t* BOS_PRIORITY_TYPE_RANKING_FILE_NAME = L"INIPriority_priorities.json";
+inline constexpr const wchar_t* BOS_PRIORITY_TYPE_RANKING_FILE_NAME = L"BOSPriority_priorities.json";
 
 struct BosMergeStats {
     int filesRead = 0;
@@ -115,13 +115,13 @@ struct BosMergeStats {
  * merge() then writes a single zzzz_AIO_SWAP.ini AND, matching AutoSeasons' own generation pattern,
  * an emptied stand-in for every original source file - once the output mod sits after every
  * source mod in the load order, those emptied files overwrite the originals in the merged view,
- * leaving only AIO_SWAP.ini active. Before doing that it verifies every non-excluded key
+ * leaving only zzzz_AIO_SWAP.ini active. Before doing that it verifies every non-excluded key
  * contributed exactly one line to the output; on any mismatch it aborts without touching
  * anything, rather than risk silently dropping a swap rule.
  *
- * scan() ignores any file that is itself a previous INIPriority output (empty, or starting with
+ * scan() ignores any file that is itself a previous BOSPriority output (empty, or starting with
  * one of this tool's own marker comments) so re-scanning after a generate doesn't pick up its own
- * blanked stand-ins or AIO_SWAP.ini as if they were new source mods.
+ * blanked stand-ins or zzzz_AIO_SWAP.ini as if they were new source mods.
  *
  * A BOS section can restrict a rule to specific locations ("[Forms|A,B]" applies if the ref is in
  * A or B). scan() explodes a multi-location section into one group per listed location rather
@@ -202,7 +202,7 @@ public:
         -> std::map<std::string, std::vector<std::string>>;
 
     /// Counts *_SWAP.ini files (in both Data\ and Data\BaseObjectSwapper\) that carry one of this tool's own
-    /// markers (a blanked stand-in, or AIO_SWAP.ini itself). scan() already skips these safely -
+    /// markers (a blanked stand-in, or zzzz_AIO_SWAP.ini itself). scan() already skips these safely -
     /// they never show up as new source content - but a nonzero count almost always means the
     /// Output mod is currently ENABLED in the mod manager's merged Data view: while it is, every
     /// original source ini that generate() already blanked is masked by its own stand-in, so

@@ -2,8 +2,6 @@
 
 ## v1.1.0
 
-Renamed from BOSPriority to INIPriority. The app still manages Base Object Swapper only.
-
 - **BOS 4.0.0 compatibility**: BOS 4.0.0 moved its configs from `Data\` to `Data\BaseObjectSwapper\`
   and stopped loading the old location entirely, which left the app finding nothing. It now detects
   the layout (BOS 4.x folder, or the legacy BOS 3.x `Data\`), scans that, writes its output (and the
@@ -17,7 +15,7 @@ Renamed from BOSPriority to INIPriority. The app still manages Base Object Swapp
 
 Initial release.
 
-INIPriority is a standalone tool for Skyrim Special Edition that lets you set an explicit
+BOSPriority is a standalone tool for Skyrim Special Edition that lets you set an explicit
 priority order for [Base Object Swapper](https://www.nexusmods.com/skyrimspecialedition/mods/60805)
 (BOS) `*_SWAP.ini` files, instead of relying on BOS's own alphabetical-filename tie-break rule.
 
