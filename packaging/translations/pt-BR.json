@@ -29,7 +29,8 @@
       "system": "Sistema",
       "light": "Claro",
       "dark": "Escuro"
-    }
+    },
+    "searchButton": "Pesquisar..."
   },
   "log": {
     "gameLocationHint": "Aponte \"Local do jogo\" para a pasta que contém Data\\ (sua instalação do Skyrim, ou de onde seu gerenciador de mods inicia o jogo) - não a pasta de instância do MO2.",
@@ -48,7 +49,8 @@
     "done": "Concluído",
     "preview": "Pré-visualização",
     "wouldBeWritten": "seriam gravadas",
-    "written": "gravadas"
+    "written": "gravadas",
+    "searchFailed": "A pesquisa falhou: %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -56,6 +58,9 @@
       "message": "Escaneamento automático concluído, nenhum conflito encontrado - o BOS já vai produzir o resultado correto diretamente a partir desses arquivos, nada precisa ser gerado. Gerar um ini único consolidado continua possível se você quiser um (ex.: para organizar uma modlist), mas é totalmente opcional. Fechar o BOSPriority?",
       "close": "Fechar BOSPriority",
       "keepOpen": "Manter aberto"
+    },
+    "searching": {
+      "message": "Lendo os arquivos *_SWAP.ini e os objetos que eles usam... isso pode demorar em uma lista de mods grande."
     }
   },
   "conflicts": {
@@ -73,5 +78,18 @@
     "selectHint": "Selecione um conflito acima para resolvê-lo.",
     "exclude": "Excluir esta chave do zzzz_AIO_SWAP.ini (todos os locais)",
     "excludedLabel": "(excluído)"
+  },
+  "search": {
+    "title": "Pesquisar nos arquivos *_SWAP.ini",
+    "intro": "Digite um FormID (o mostrado pelo console do jogo também funciona), um EditorID, um plugin, um nome de arquivo ou um nome de malha como sgrate01. Um scale(...) em uma linha muda o tamanho do objeto.",
+    "outputActive": "Seu mod de saída está ativado, então as linhas vêm do arquivo mesclado. Desative-o para ver de qual arquivo original vem cada linha.",
+    "close": "Fechar",
+    "count": "%zu de %zu linha(s)",
+    "column": {
+      "file": "Arquivo",
+      "section": "Seção",
+      "line": "Linha",
+      "objects": "Objeto (malha)"
+    }
   }
 }

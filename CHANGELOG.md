@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.0
+
+- **Search**: find which `*_SWAP.ini` line touches an object, by FormID, EditorID, plugin, file name or
+  mesh (`.nif`) name. Also available as `--search <text>` on the command line.
+
 ## v1.1.0
 
 - **BOS 4.0.0 compatibility**: BOS 4.0.0 moved its configs from `Data\` to `Data\BaseObjectSwapper\`

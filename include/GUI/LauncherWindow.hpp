@@ -38,6 +38,7 @@ private:
     void onBrowseOutput(wxCommandEvent& event);
     void onScan(wxCommandEvent& event);
     void onManageConflicts(wxCommandEvent& event);
+    void onSearch(wxCommandEvent& event);
     void onGenerate(wxCommandEvent& event);
     void onLanguageChanged(wxCommandEvent& event);
     void onThemeChanged(wxCommandEvent& event);

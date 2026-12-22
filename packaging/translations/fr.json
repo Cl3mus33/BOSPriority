@@ -29,7 +29,8 @@
       "system": "Système",
       "light": "Clair",
       "dark": "Sombre"
-    }
+    },
+    "searchButton": "Rechercher..."
   },
   "log": {
     "gameLocationHint": "Indique dans \"Emplacement du jeu\" le dossier qui contient Data\\ (ton installation Skyrim, ou l'endroit d'où ton gestionnaire de mods lance le jeu) - pas le dossier d'instance MO2.",
@@ -48,7 +49,8 @@
     "done": "Terminé",
     "preview": "Aperçu",
     "wouldBeWritten": "seraient écrites",
-    "written": "écrites"
+    "written": "écrites",
+    "searchFailed": "La recherche a échoué : %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -56,6 +58,9 @@
       "message": "Scan automatique effectué, aucun conflit trouvé - BOS produira déjà le bon résultat directement à partir de ces fichiers, rien à générer. Générer un ini unique consolidé reste possible si tu en veux un (par ex. pour nettoyer une modlist), mais c'est entièrement facultatif. Fermer BOSPriority ?",
       "close": "Fermer BOSPriority",
       "keepOpen": "Laisser ouvert"
+    },
+    "searching": {
+      "message": "Lecture des fichiers *_SWAP.ini et des objets qu'ils utilisent... cela peut prendre un moment sur une grosse liste de mods."
     }
   },
   "conflicts": {
@@ -73,5 +78,18 @@
     "selectHint": "Sélectionne un conflit ci-dessus pour le résoudre.",
     "exclude": "Exclure cette clé de zzzz_AIO_SWAP.ini (tous les lieux)",
     "excludedLabel": "(exclu)"
+  },
+  "search": {
+    "title": "Rechercher dans les fichiers *_SWAP.ini",
+    "intro": "Tapez un FormID (celui affiché par la console du jeu fonctionne aussi), un EditorID, un plugin, un nom de fichier ou un nom de mesh comme sgrate01. Un scale(...) dans une ligne change la taille de l'objet.",
+    "outputActive": "Votre mod de sortie est activé : les lignes affichées viennent du fichier fusionné. Désactivez-le pour voir de quel fichier d'origine vient chaque ligne.",
+    "close": "Fermer",
+    "count": "%zu ligne(s) sur %zu",
+    "column": {
+      "file": "Fichier",
+      "section": "Section",
+      "line": "Ligne",
+      "objects": "Objet (mesh)"
+    }
   }
 }

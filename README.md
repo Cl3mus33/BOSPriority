@@ -133,6 +133,16 @@ exclude decisions are GUI-only (saved to `BOSPriority_decisions.json` in the out
 file the CLI reads); `--file-priority` is a fallback used only for conflicts with no saved
 decision - `*_SWAP.ini` filenames, comma-separated, lowest priority first.
 
+## Searching the inis
+
+**Search...** lists every line of every `*_SWAP.ini` BOS loads, filtered as you type by FormID (the
+one shown by the game console works too), EditorID, plugin, file name, or **mesh name** (e.g.
+`sgrate01`) - useful when an object looks wrong in game and you don't know which mod touches it.
+Mesh names and EditorIDs are read from the plugin that defines the object, so a later plugin that
+only changes its mesh isn't seen. If nothing matches, the change probably doesn't come from BOS.
+
+From the command line: `BOSPriority.exe "<Game Location>" --search sgrate01` (writes nothing).
+
 ## Building from source
 
 Requirements:

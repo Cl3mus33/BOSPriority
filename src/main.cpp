@@ -2,6 +2,7 @@
 #include "BOSLocale.hpp"
 #include "GUI/LauncherWindow.hpp"
 #include "StringUtil.hpp"
+#include "SwapSearch.hpp"
 
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>
@@ -60,6 +61,7 @@ struct BOSPriorityCLIArgs {
     vector<string> filePriority; // filenames, lowest applied priority first - fallback only,
                                   // used for conflicting keys with no saved per-key decision
     bool dryRun = false;
+    string search;
     int verbosity = 0;
 };
 
@@ -85,6 +87,9 @@ void addArguments(CLI::App& app, BOSPriorityCLIArgs& args)
     app.add_flag("--dry-run", args.dryRun,
                  "Scan and log what would be merged, but write nothing to the output directory")
         ->default_val(false);
+    app.add_option("--search", args.search,
+                   "Only list the *_SWAP.ini lines matching this text (FormID, EditorID, plugin, file "
+                   "or mesh .nif name), then exit without writing anything");
 }
 
 // Runs BEFORE BOSIniMerger::applyDecisions, which then overwrites the selection for every key that
@@ -149,6 +154,22 @@ auto runCLI(int argC, char** argV) -> int
 
     const fs::path gameDir = StringUtil::utf8ToUtf16(args.gameDir);
     const fs::path outputDir = StringUtil::utf8ToUtf16(args.outputDir);
+
+    if (!args.search.empty()) {
+        const auto lines = SwapSearch::buildIndex(gameDir);
+        const auto matches = SwapSearch::find(lines, args.search);
+        spdlog::info("{} of {} line(s) match \"{}\".", matches.size(), lines.size(), args.search);
+        for (const auto i : matches) {
+            spdlog::info("{} {} {}", lines[i].sourceFile, lines[i].section, lines[i].text);
+            for (const auto& object : lines[i].objects) {
+                spdlog::info("    {}", object);
+            }
+        }
+        if (isSoleConsoleOwner()) {
+            pauseBeforeExit();
+        }
+        return 0;
+    }
 
     try {
         const auto layout = BOSIniMerger::detectLayout(gameDir);

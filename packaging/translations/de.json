@@ -29,7 +29,8 @@
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
-    }
+    },
+    "searchButton": "Suchen..."
   },
   "log": {
     "gameLocationHint": "Wähle bei \"Spielort\" den Ordner, der Data\\ enthält (deine Skyrim-Installation, oder wo dein Mod-Manager das Spiel startet) - nicht den MO2-Instanzordner.",
@@ -48,7 +49,8 @@
     "done": "Fertig",
     "preview": "Vorschau",
     "wouldBeWritten": "würden geschrieben",
-    "written": "geschrieben"
+    "written": "geschrieben",
+    "searchFailed": "Suche fehlgeschlagen: %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -56,6 +58,9 @@
       "message": "Automatisch gescannt, keine Konflikte gefunden - BOS erzeugt bereits direkt aus diesen Dateien das korrekte Ergebnis, nichts muss generiert werden. Eine einzelne konsolidierte ini zu generieren bleibt möglich, falls gewünscht (z. B. zum Aufräumen einer Modliste), ist aber vollkommen optional. BOSPriority schließen?",
       "close": "BOSPriority schließen",
       "keepOpen": "Geöffnet lassen"
+    },
+    "searching": {
+      "message": "*_SWAP.ini-Dateien und die darin verwendeten Objekte werden gelesen... bei einer großen Mod-Liste kann das eine Weile dauern."
     }
   },
   "conflicts": {
@@ -73,5 +78,18 @@
     "selectHint": "Wähle oben einen Konflikt zur Bearbeitung aus.",
     "exclude": "Diesen Schlüssel von zzzz_AIO_SWAP.ini ausschließen (alle Orte)",
     "excludedLabel": "(ausgeschlossen)"
+  },
+  "search": {
+    "title": "*_SWAP.ini-Dateien durchsuchen",
+    "intro": "Geben Sie eine FormID (auch die aus der Spielkonsole), eine EditorID, ein Plugin, einen Dateinamen oder einen Mesh-Namen wie sgrate01 ein. Ein scale(...) in einer Zeile ändert die Größe des Objekts.",
+    "outputActive": "Ihre Ausgabe-Mod ist aktiviert, daher stammen die Zeilen aus der zusammengeführten Datei. Deaktivieren Sie sie, um zu sehen, aus welcher Originaldatei jede Zeile stammt.",
+    "close": "Schließen",
+    "count": "%zu von %zu Zeile(n)",
+    "column": {
+      "file": "Datei",
+      "section": "Abschnitt",
+      "line": "Zeile",
+      "objects": "Objekt (Mesh)"
+    }
   }
 }

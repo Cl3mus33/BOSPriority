@@ -29,7 +29,8 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "searchButton": "Search..."
   },
   "log": {
     "gameLocationHint": "Point \"Game Location\" at the folder that contains Data\\ (your Skyrim install, or wherever your mod manager launches the game from) - not the MO2 instance folder.",
@@ -50,7 +51,8 @@
     "done": "Done",
     "preview": "Preview",
     "wouldBeWritten": "would be written",
-    "written": "written"
+    "written": "written",
+    "searchFailed": "Search failed: %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -66,6 +68,9 @@
     "scanning": {
       "title": "Scanning...",
       "message": "Scanning Data\\ for *_SWAP.ini files... this can take a while on a large modlist."
+    },
+    "searching": {
+      "message": "Reading *_SWAP.ini files and the objects they use... this can take a while on a large modlist."
     }
   },
   "conflicts": {
@@ -103,5 +108,18 @@
     "orderLabel": "Priority order - #1 (bottom) wins, same as your mod manager's own list:",
     "moveUp": "Move Up",
     "moveDown": "Move Down"
+  },
+  "search": {
+    "title": "Search *_SWAP.ini files",
+    "intro": "Type a FormID (the one shown by the game console works too), an EditorID, a plugin, a file name or a mesh name such as sgrate01. A scale(...) in a line changes the object's size.",
+    "outputActive": "Your Output mod is enabled, so lines are shown from the merged file. Disable it to see which original file each line comes from.",
+    "close": "Close",
+    "count": "%zu of %zu line(s)",
+    "column": {
+      "file": "File",
+      "section": "Section",
+      "line": "Line",
+      "objects": "Object (mesh)"
+    }
   }
 }

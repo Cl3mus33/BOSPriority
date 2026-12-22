@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 /**
  * Resolves a Base Object Swapper reference to the 4-character record signature (STAT, TREE,
@@ -25,6 +26,30 @@
  */
 class PluginTypeResolver {
 public:
+    /// An object named by an ini line: either plugin + localId, or editorId alone.
+    struct FormRef {
+        std::string plugin;
+        uint32_t localId = 0;
+        std::string editorId;
+    };
+
+    struct FormDetails {
+        std::string editorId;
+        std::string model; // the MODL .nif path, empty if the record has none
+        /// Set when the ref pointed at a placed reference: editorId/model then describe the base
+        /// object it places, and this is that base object's local FormID.
+        std::optional<uint32_t> baseLocalId;
+    };
+
+    /// Stable lookup key for describe()'s result.
+    [[nodiscard]] static auto refKey(const FormRef& ref) -> std::string;
+
+    /// Reads EditorID and mesh path for every given object, following placed references to their
+    /// base object. Refs that no plugin in dataDir defines are absent from the result. The values
+    /// are those of the defining plugin: a later override that changes the mesh isn't seen.
+    [[nodiscard]] auto describe(const std::filesystem::path& dataDir, const std::vector<FormRef>& refs)
+        -> std::unordered_map<std::string, FormDetails>;
+
     /// dataDir: the folder containing the plugin (normally <gameDir>/Data).
     /// pluginName: exact filename as it appears in the BOS ini's "~Plugin" suffix.
     /// localFormId: the FormID as read from the ini (only the low 24 bits are used, matching

@@ -29,7 +29,8 @@
       "system": "Sistema",
       "light": "Chiaro",
       "dark": "Scuro"
-    }
+    },
+    "searchButton": "Cerca..."
   },
   "log": {
     "gameLocationHint": "Imposta \"Posizione del gioco\" sulla cartella che contiene Data\\ (la tua installazione di Skyrim, o dove il tuo mod manager avvia il gioco) - non la cartella dell'istanza MO2.",
@@ -48,7 +49,8 @@
     "done": "Fatto",
     "preview": "Anteprima",
     "wouldBeWritten": "verrebbero scritte",
-    "written": "scritte"
+    "written": "scritte",
+    "searchFailed": "Ricerca non riuscita: %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -56,6 +58,9 @@
       "message": "Scansione automatica completata, nessun conflitto trovato - BOS produrrà già il risultato corretto direttamente da questi file, non serve generare nulla. Generare un unico ini consolidato resta possibile se ne vuoi uno (ad es. per riordinare una modlist), ma è del tutto facoltativo. Chiudere BOSPriority?",
       "close": "Chiudi BOSPriority",
       "keepOpen": "Lascia aperto"
+    },
+    "searching": {
+      "message": "Lettura dei file *_SWAP.ini e degli oggetti che usano... può richiedere tempo con una lista di mod molto grande."
     }
   },
   "conflicts": {
@@ -73,5 +78,18 @@
     "selectHint": "Seleziona un conflitto sopra per risolverlo.",
     "exclude": "Escludi questa chiave da zzzz_AIO_SWAP.ini (tutti i luoghi)",
     "excludedLabel": "(escluso)"
+  },
+  "search": {
+    "title": "Cerca nei file *_SWAP.ini",
+    "intro": "Digita un FormID (va bene anche quello mostrato dalla console del gioco), un EditorID, un plugin, un nome di file o il nome di una mesh come sgrate01. Uno scale(...) in una riga cambia le dimensioni dell'oggetto.",
+    "outputActive": "La tua mod di output è attiva, quindi le righe vengono dal file unito. Disattivala per vedere da quale file originale proviene ogni riga.",
+    "close": "Chiudi",
+    "count": "%zu di %zu riga/righe",
+    "column": {
+      "file": "File",
+      "section": "Sezione",
+      "line": "Riga",
+      "objects": "Oggetto (mesh)"
+    }
   }
 }

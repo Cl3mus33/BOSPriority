@@ -29,7 +29,8 @@
       "system": "Sistema",
       "light": "Claro",
       "dark": "Oscuro"
-    }
+    },
+    "searchButton": "Buscar..."
   },
   "log": {
     "gameLocationHint": "Apunta \"Ubicación del juego\" a la carpeta que contiene Data\\ (tu instalación de Skyrim, o desde donde tu gestor de mods lanza el juego) - no la carpeta de instancia de MO2.",
@@ -48,7 +49,8 @@
     "done": "Hecho",
     "preview": "Vista previa",
     "wouldBeWritten": "se escribirían",
-    "written": "escritas"
+    "written": "escritas",
+    "searchFailed": "La búsqueda ha fallado: %s"
   },
   "dialog": {
     "nothingToManage": {
@@ -56,6 +58,9 @@
       "message": "Escaneo automático realizado, sin conflictos encontrados - BOS ya producirá el resultado correcto directamente a partir de estos archivos, no hace falta generar nada. Generar un ini único consolidado sigue siendo posible si quieres uno (p. ej. para ordenar una modlist), pero es totalmente opcional. ¿Cerrar BOSPriority?",
       "close": "Cerrar BOSPriority",
       "keepOpen": "Mantener abierto"
+    },
+    "searching": {
+      "message": "Leyendo los archivos *_SWAP.ini y los objetos que usan... puede tardar en una lista de mods grande."
     }
   },
   "conflicts": {
@@ -73,5 +78,18 @@
     "selectHint": "Selecciona un conflicto arriba para resolverlo.",
     "exclude": "Excluir esta clave de zzzz_AIO_SWAP.ini (todas las ubicaciones)",
     "excludedLabel": "(excluido)"
+  },
+  "search": {
+    "title": "Buscar en los archivos *_SWAP.ini",
+    "intro": "Escribe un FormID (también sirve el que muestra la consola del juego), un EditorID, un plugin, un nombre de archivo o un nombre de malla como sgrate01. Un scale(...) en una línea cambia el tamaño del objeto.",
+    "outputActive": "Tu mod de salida está activado, así que las líneas vienen del archivo fusionado. Desactívalo para ver de qué archivo original viene cada línea.",
+    "close": "Cerrar",
+    "count": "%zu de %zu línea(s)",
+    "column": {
+      "file": "Archivo",
+      "section": "Sección",
+      "line": "Línea",
+      "objects": "Objeto (malla)"
+    }
   }
 }

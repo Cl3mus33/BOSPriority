@@ -2,7 +2,9 @@
 #include "BOSIniMerger.hpp"
 #include "BOSLocale.hpp"
 #include "GUI/ConflictTableDialog.hpp"
+#include "GUI/SearchDialog.hpp"
 #include "StringUtil.hpp"
+#include "SwapSearch.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -27,6 +29,7 @@ constexpr int ID_MANAGE_CONFLICTS = wxID_HIGHEST + 13;
 constexpr int ID_GENERATE = wxID_HIGHEST + 14;
 constexpr int ID_LANGUAGE = wxID_HIGHEST + 15;
 constexpr int ID_THEME = wxID_HIGHEST + 16;
+constexpr int ID_SEARCH = wxID_HIGHEST + 20;
 
 constexpr const wchar_t* SETTINGS_FILE_NAME = L"BOSPriority_settings.json";
 constexpr int BORDER_SIZE = 5;
@@ -144,6 +147,8 @@ LauncherWindow::LauncherWindow(const InitParams& initParams)
     m_generateButton = new wxButton(generalPanel, ID_GENERATE, BOSTr("launcher.generateButton", "Generate"));
     m_generateButton->Disable();
     actionSizer->Add(m_generateButton, 0, wxALL, BORDER_SIZE);
+    actionSizer->Add(new wxButton(generalPanel, ID_SEARCH, BOSTr("launcher.searchButton", "Search...")), 0, wxALL,
+                     BORDER_SIZE);
     topSizer->Add(actionSizer, 0, wxLEFT, BORDER_SIZE);
 
     auto* logLabel = makeSectionLabel(generalPanel, BOSTr("launcher.logLabel", "Log"));
@@ -208,6 +213,7 @@ LauncherWindow::LauncherWindow(const InitParams& initParams)
     Bind(wxEVT_BUTTON, &LauncherWindow::onScan, this, ID_SCAN);
     Bind(wxEVT_BUTTON, &LauncherWindow::onManageConflicts, this, ID_MANAGE_CONFLICTS);
     Bind(wxEVT_BUTTON, &LauncherWindow::onGenerate, this, ID_GENERATE);
+    Bind(wxEVT_BUTTON, &LauncherWindow::onSearch, this, ID_SEARCH);
     Bind(wxEVT_CHOICE, &LauncherWindow::onLanguageChanged, this, ID_LANGUAGE);
     Bind(wxEVT_CHOICE, &LauncherWindow::onThemeChanged, this, ID_THEME);
 
@@ -415,6 +421,54 @@ void LauncherWindow::onScan(wxCommandEvent& /*event*/)
     }
 
     performScan();
+}
+
+void LauncherWindow::onSearch(wxCommandEvent& /*event*/)
+{
+    const fs::path gameDir(m_gamePathCtrl->GetValue().ToStdWstring());
+    if (gameDir.empty()) {
+        log(BOSTr("log.pickGameLocation", "Pick a Game Location first."));
+        return;
+    }
+
+    if (m_scanThread.joinable()) {
+        m_scanThread.join(); // a previous run's completion already happened - this just reclaims it
+    }
+
+    // Same background-thread + pulsing dialog pattern as performScan(): reading the referenced
+    // plugins takes a while on a large modlist. Read again on every click so edits to the inis or
+    // the load order are always picked up.
+    auto* progress = new wxProgressDialog(BOSTr("dialog.scanning.title", "Scanning..."),
+        BOSTr("dialog.searching.message",
+            "Reading *_SWAP.ini files and the objects they use... this can take a while on a large "
+            "modlist."),
+        100, this, wxPD_APP_MODAL | wxPD_ELAPSED_TIME);
+    auto* timer = new wxTimer(this);
+    timer->Bind(wxEVT_TIMER, [progress](wxTimerEvent&) { progress->Pulse(); });
+    timer->Start(100);
+
+    m_scanThread = thread([this, gameDir, progress, timer]() {
+        vector<SwapSearch::Line> lines;
+        string error;
+        try {
+            lines = SwapSearch::buildIndex(gameDir);
+        } catch (const exception& e) {
+            error = e.what();
+        }
+
+        this->CallAfter([this, gameDir, progress, timer, lines = std::move(lines), error = std::move(error)]() mutable {
+            timer->Stop();
+            delete timer;
+            progress->Destroy();
+
+            if (!error.empty()) {
+                log(wxString::Format(BOSTr("log.searchFailed", "Search failed: %s"), error.c_str()));
+                return;
+            }
+            SearchDialog dlg(this, std::move(lines), BOSIniMerger::countActiveOutputFiles(gameDir) > 0);
+            dlg.ShowModal();
+        });
+    });
 }
 
 void LauncherWindow::saveSettings() const
